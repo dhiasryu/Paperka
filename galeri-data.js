@@ -29,15 +29,30 @@ const galleryAlbums = [
     },
     {
         "slug": "pesta-rakyat-kandangan",
-        "title": "Pesta Rakyat Kandangan",
-        "description": "Kebersamaan pemuda Paperka dalam perayaan Pesta Rakyat Kandangan.",
+        "title": "kegiatan paperka",
+        "description": "kegiatan",
         "date": "Agustus 2026",
         "photos": [
             {
-                "src": "/asset/bg.webp",
-                "thumb": "/asset/bg.webp",
+                "src": "/asset/uploads/1000014991.webp",
+                "thumb": "/asset/thumbs/1000014991.webp",
                 "alt": "Pemuda Paperka berfoto bersama di panggung Pesta Rakyat Kandangan",
                 "position": "center 62%"
+            },
+            {
+                "src": "/asset/uploads/1000015015.webp",
+                "thumb": "/asset/thumbs/1000015015.webp",
+                "alt": "kegiatan paperka, foto 2"
+            },
+            {
+                "src": "/asset/uploads/1000011001.webp",
+                "thumb": "/asset/thumbs/1000011001.webp",
+                "alt": "kegiatan paperka, foto 3"
+            },
+            {
+                "src": "/asset/uploads/1000012172.webp",
+                "thumb": "/asset/thumbs/1000012172.webp",
+                "alt": "kegiatan paperka, foto 4"
             }
         ]
     }
