@@ -1,0 +1,118 @@
+# Konfigurasi Pages CMS untuk paperka.my.id
+# Dokumentasi: https://pagescms.org/docs/configuration/
+#
+# Pengurus hanya melihat menu di bawah ini (Artikel, Album Galeri, Foto).
+# Setelah menyimpan, GitHub Actions (.github/workflows/build-content.yml)
+# otomatis mengecilkan foto, membuat halaman artikel, galeri, dan sitemap.
+# Situs diperbarui sekitar 1-3 menit setelah pengurus menekan Simpan.
+
+settings:
+  content:
+    merge: true   # kolom lain di berkas (mis. deskripsi SEO) tidak hilang saat disimpan
+
+media:
+  - name: foto
+    label: Foto
+    icon: Image01
+    input: asset/uploads
+    output: /asset/uploads
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+
+content:
+  - name: artikel
+    label: Artikel
+    icon: News01
+    type: collection
+    path: content/artikel
+    format: json
+    filename: "{primary}.json"
+    exclude: [.gitkeep]
+    view:
+      primary: title
+      fields: [title, date, category, draft]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Judul
+        type: string
+        required: true
+      - name: date
+        label: Tanggal terbit
+        type: date
+        required: true
+        options:
+          format: "yyyy-MM-dd"
+      - name: category
+        label: Kategori
+        type: select
+        required: true
+        options:
+          values:
+            - { value: kegiatan, label: Kegiatan }
+            - { value: opini, label: Gagasan }
+            - { value: desa, label: Potensi Desa }
+      - name: author
+        label: Penulis
+        type: string
+        description: Nama penulis yang tampil di artikel.
+      - name: image
+        label: Foto sampul
+        type: image
+        description: Opsional. Tampil di daftar artikel dan di atas isi artikel. Disarankan foto landscape.
+      - name: excerpt
+        label: Ringkasan singkat
+        type: text
+        description: 1-2 kalimat yang tampil di daftar artikel dan hasil pencarian Google. Kalau kosong, diambil dari paragraf pertama.
+      - name: content
+        label: Isi artikel
+        type: rich-text
+        required: true
+      - name: draft
+        label: Simpan sebagai draft
+        type: boolean
+        description: Aktifkan jika artikel belum siap. Draft tidak tampil di situs. Matikan untuk menerbitkan.
+
+  - name: galeri
+    label: Album Galeri
+    icon: Album02
+    type: collection
+    path: content/galeri
+    format: json
+    filename: "{primary}.json"
+    exclude: [.gitkeep]
+    view:
+      primary: title
+      fields: [title, date, draft]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Nama album
+        type: string
+        required: true
+      - name: date
+        label: Tanggal kegiatan
+        type: date
+        required: true
+        description: Yang tampil di situs hanya bulan dan tahun.
+        options:
+          format: "yyyy-MM-dd"
+      - name: description
+        label: Keterangan singkat
+        type: text
+      - name: photos
+        label: Foto
+        type: image
+        required: true
+        description: Foto pertama menjadi sampul album. Boleh pilih banyak foto sekaligus.
+        options:
+          multiple: { max: 200 }
+          unique: true
+      - name: draft
+        label: Simpan sebagai draft
+        type: boolean
+        description: Aktifkan jika album belum siap. Draft tidak tampil di situs.

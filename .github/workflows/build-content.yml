@@ -1,0 +1,65 @@
+name: Bangun konten situs
+
+# Berjalan otomatis setiap ada perubahan konten dari CMS (atau manual lewat tab Actions).
+# Tugasnya: mengecilkan foto -> membuat halaman artikel, galeri, sitemap -> menyimpan hasilnya ke main.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'asset/uploads/**'
+      - 'tools/**'
+      - '.github/workflows/build-content.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Satu proses pada satu waktu supaya hasil tidak saling menimpa
+concurrency:
+  group: build-content
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ambil kode terbaru
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Pasang Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pasang Pillow (pengolah gambar)
+        run: python -m pip install --disable-pip-version-check pillow
+
+      - name: Kecilkan dan ubah foto ke WebP
+        run: python tools/optimize-images.py
+
+      - name: Buat halaman artikel, galeri, dan sitemap
+        run: node tools/build.js
+
+      - name: Simpan hasil ke main
+        run: |
+          git config user.name "paperka-bot"
+          git config user.email "paperka-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan untuk disimpan."
+            exit 0
+          fi
+          git commit -m "Bangun otomatis: perbarui halaman artikel, galeri, dan foto"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Percobaan $attempt gagal, mencoba lagi..."
+            sleep $((attempt * 5))
+          done
+          echo "::error::Gagal menyimpan hasil ke main setelah 4 percobaan."
+          exit 1
