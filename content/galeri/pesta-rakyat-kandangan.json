@@ -1,11 +1,14 @@
 {
-  "title": "Pesta Rakyat Kandangan",
-  "date": "2026-08-01",
-  "description": "Kebersamaan pemuda Paperka dalam perayaan Pesta Rakyat Kandangan.",
-  "photos": [
-    "/asset/bg.webp"
-  ],
-  "draft": false,
   "position": "center 62%",
-  "alt": "Pemuda Paperka berfoto bersama di panggung Pesta Rakyat Kandangan"
+  "alt": "Pemuda Paperka berfoto bersama di panggung Pesta Rakyat Kandangan",
+  "title": "kegiatan paperka",
+  "date": "2026-08-01",
+  "description": "kegiatan",
+  "photos": [
+    "/asset/uploads/1000014991.jpg",
+    "/asset/uploads/1000015015.jpg",
+    "/asset/uploads/1000011001.jpg",
+    "/asset/uploads/1000012172.jpg"
+  ],
+  "draft": false
 }
