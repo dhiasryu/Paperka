@@ -1,289 +1,224 @@
-document.addEventListener('DOMContentLoaded', () => {
+/* ==========================================================================
+   PAPERKA - SCRIPT INTI (dipakai semua halaman)
+   Kursor kustom, menu mobile, reveal saat scroll, tema gelap/terang,
+   tombol ke atas, toast, dan tombol salin tautan.
+   Logika khusus halaman ada di scriptartikel.js dan galeri.js
+   ========================================================================== */
 
-    // ==========================================================================
-    // 1. CUSTOM CURSOR
-    // ==========================================================================
-    const cursor = document.querySelector('.custom-cursor');
-    const hoverTargets = document.querySelectorAll('.hover-target, a, button, input');
+(function () {
+    'use strict';
 
-    if (cursor) {
-        document.addEventListener('mousemove', (e) => {
-            cursor.style.left = e.clientX + 'px';
-            cursor.style.top = e.clientY + 'px';
-        });
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        hoverTargets.forEach(target => {
-            target.addEventListener('mouseenter', () => cursor.classList.add('expand'));
-            target.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
-        });
+    // Penyimpanan aman: tidak melempar error saat storage diblokir (mode privat, dsb.)
+    const store = {
+        get(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        },
+        set(key, value) {
+            try { localStorage.setItem(key, value); } catch (e) { /* abaikan */ }
+        }
+    };
+
+    // Kunci / buka scroll halaman (dipakai menu mobile dan lightbox)
+    function lockScroll() {
+        root.classList.add('no-scroll');
+        document.body.classList.add('no-scroll');
     }
-
-    // ==========================================================================
-    // 2. MOBILE MENU TOGGLE (Lock Scroll, Drawer & Overlay Blur)
-    // ==========================================================================
-    const menuToggle = document.querySelector('#mobile-menu');
-    const navMenu = document.querySelector('.nav-menu');
-    const navLinks = document.querySelectorAll('.nav-links');
-    const menuOverlay = document.querySelector('#menuOverlay');
-
-    function closeMenu() {
-        if (menuToggle) menuToggle.classList.remove('active');
-        if (navMenu) navMenu.classList.remove('active');
-        if (menuOverlay) menuOverlay.classList.remove('active');
-        document.documentElement.classList.remove('no-scroll');
+    function unlockScroll() {
+        root.classList.remove('no-scroll');
         document.body.classList.remove('no-scroll');
     }
 
-    if (menuToggle && navMenu) {
-        menuToggle.addEventListener('click', () => {
-            menuToggle.classList.toggle('active');
-            navMenu.classList.toggle('active');
-            if (menuOverlay) menuOverlay.classList.toggle('active');
-            
-            const isMenuOpen = navMenu.classList.contains('active');
-            if (isMenuOpen) {
-                document.documentElement.classList.add('no-scroll');
-                document.body.classList.add('no-scroll');
-            } else {
-                document.documentElement.classList.remove('no-scroll');
-                document.body.classList.remove('no-scroll');
-            }
-        });
+    // Toast sederhana
+    function showToast(message) {
+        let toast = document.getElementById('paperka-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'paperka-toast';
+            toast.className = 'toast';
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
 
-        if (menuOverlay) {
-            menuOverlay.addEventListener('click', closeMenu);
+    // API kecil untuk skrip halaman lain
+    window.Paperka = { lockScroll, unlockScroll, showToast, store };
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // ======================================================================
+        // 1. KURSOR KUSTOM (hanya untuk mouse/trackpad, dan bila tidak reduced-motion)
+        // ======================================================================
+        const cursor = document.querySelector('.custom-cursor');
+        const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        if (cursor && finePointer && !reduceMotion) {
+            root.classList.add('has-cursor');
+
+            let x = 0, y = 0, queued = false;
+            const interactive = 'a, button, input, summary, [role="button"], .hover-target';
+
+            const paint = () => {
+                queued = false;
+                // transform = dikomposit GPU, tidak memicu layout seperti left/top
+                cursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+            };
+
+            document.addEventListener('mousemove', (e) => {
+                x = e.clientX;
+                y = e.clientY;
+                cursor.classList.add('visible');
+                if (!queued) {
+                    queued = true;
+                    requestAnimationFrame(paint);
+                }
+            }, { passive: true });
+
+            document.addEventListener('mouseleave', () => cursor.classList.remove('visible'));
+
+            // Delegasi event: elemen yang dibuat dinamis (paginasi, album) otomatis ikut
+            document.addEventListener('mouseover', (e) => {
+                cursor.classList.toggle('expand', !!e.target.closest(interactive));
+            }, { passive: true });
         }
 
-        navLinks.forEach(link => {
-            link.addEventListener('click', closeMenu);
-        });
+        // ======================================================================
+        // 2. MENU MOBILE (drawer, overlay, scroll lock, keyboard)
+        // ======================================================================
+        const menuToggle = document.querySelector('#mobile-menu');
+        const navMenu = document.querySelector('.nav-menu');
+        const menuOverlay = document.querySelector('#menuOverlay');
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && navMenu.classList.contains('active')) {
-                closeMenu();
-            }
-        });
-    }
-
-    // ==========================================================================
-    // 3. SCROLL ANIMATION (INTERSECTION OBSERVER)
-    // ==========================================================================
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('show');
-            }
-        });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.hidden').forEach((el) => observer.observe(el));
-
-    // ==========================================================================
-    // 4. DARK & LIGHT MODE SWITCHER
-    // ==========================================================================
-    const themeToggleBtn = document.querySelector('#themeToggle');
-    const themeIcon = document.querySelector('.theme-icon');
-    const themeText = document.querySelector('.theme-text');
-
-    function applyTheme(theme) {
-        if (theme === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            if (themeIcon) themeIcon.textContent = '☀️';
-            if (themeText) themeText.textContent = 'Light';
-            localStorage.setItem('paperka-theme', 'dark');
-        } else {
-            document.documentElement.removeAttribute('data-theme');
-            if (themeIcon) themeIcon.textContent = '🌙';
-            if (themeText) themeText.textContent = 'Dark';
-            localStorage.setItem('paperka-theme', 'light');
+        function setMenu(open) {
+            if (!menuToggle || !navMenu) return;
+            menuToggle.classList.toggle('active', open);
+            navMenu.classList.toggle('active', open);
+            if (menuOverlay) menuOverlay.classList.toggle('active', open);
+            menuToggle.setAttribute('aria-expanded', String(open));
+            menuToggle.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+            open ? lockScroll() : unlockScroll();
         }
-    }
 
-    const savedTheme = localStorage.getItem('paperka-theme');
-    if (savedTheme) {
-        applyTheme(savedTheme);
-    } else {
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        applyTheme(prefersDark ? 'dark' : 'light');
-    }
+        if (menuToggle && navMenu) {
+            menuToggle.addEventListener('click', () => setMenu(!navMenu.classList.contains('active')));
+            if (menuOverlay) menuOverlay.addEventListener('click', () => setMenu(false));
+            navMenu.querySelectorAll('.nav-links').forEach(link => link.addEventListener('click', () => setMenu(false)));
 
-    if (themeToggleBtn) {
-        themeToggleBtn.addEventListener('click', () => {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-
-            if (themeIcon) {
-                themeIcon.style.transition = 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-                themeIcon.style.transform = 'rotate(360deg) scale(1.4)';
-
-                setTimeout(() => {
-                    themeIcon.style.transform = 'rotate(0deg) scale(1)';
-                }, 400);
-            }
-
-            applyTheme(isDark ? 'light' : 'dark');
-        });
-    }
-
-    // ==========================================================================
-    // 5. BACK TO TOP BUTTON LOGIC
-    // ==========================================================================
-    const backToTopBtn = document.querySelector('#backToTop');
-
-    if (backToTopBtn) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 300) {
-                backToTopBtn.classList.add('show');
-            } else {
-                backToTopBtn.classList.remove('show');
-            }
-        });
-
-        backToTopBtn.addEventListener('click', () => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-    }
-
-    // ==========================================================================
-    // 6. LOGIKA PAGINASI & LIGHTBOX MODAL DOKUMENTASI
-    // ==========================================================================
-    const galleryItems = document.querySelectorAll('.gallery-item');
-    const paginationContainer = document.getElementById('pagination');
-    const itemsPerPage = 2;
-    let currentPage = 1;
-
-    function renderGallery() {
-    if (galleryItems.length === 0) return;
-
-    const totalPages = Math.ceil(galleryItems.length / itemsPerPage) || 1;
-    if (currentPage > totalPages) currentPage = totalPages;
-
-    // Sembunyikan semua foto & hapus class animasi lama
-    galleryItems.forEach(item => {
-        item.style.display = 'none';
-        item.classList.remove('fade-in');
-    });
-
-    // Tampilkan foto sesuai halaman aktif + picu animasi fade-in
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-
-    galleryItems.forEach((item, index) => {
-        if (index >= startIndex && index < endIndex) {
-            item.style.display = 'block';
-            
-            // Trik reflow agar browser memicu ulang animasi CSS
-            void item.offsetWidth; 
-            
-            item.classList.add('fade-in');
-        }
-    });
-
-    renderPaginationControls(totalPages);
-}
-
-    function renderPaginationControls(totalPages) {
-        if (!paginationContainer) return;
-        paginationContainer.innerHTML = '';
-
-        if (totalPages <= 1) return;
-
-        // Tombol Prev
-        const prevBtn = document.createElement('button');
-        prevBtn.className = 'page-btn hover-target';
-        prevBtn.textContent = '← Prev';
-        prevBtn.disabled = currentPage === 1;
-        prevBtn.addEventListener('click', () => {
-            if (currentPage > 1) {
-                currentPage--;
-                renderGallery();
-                scrollToGallery();
-            }
-        });
-        paginationContainer.appendChild(prevBtn);
-
-        // Tombol Angka Halaman
-        for (let i = 1; i <= totalPages; i++) {
-            const pageBtn = document.createElement('button');
-            pageBtn.className = `page-btn hover-target ${i === currentPage ? 'active' : ''}`;
-            pageBtn.textContent = i;
-            pageBtn.addEventListener('click', () => {
-                currentPage = i;
-                renderGallery();
-                scrollToGallery();
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && navMenu.classList.contains('active')) {
+                    setMenu(false);
+                    menuToggle.focus();
+                }
             });
-            paginationContainer.appendChild(pageBtn);
         }
 
-        // Tombol Next
-        const nextBtn = document.createElement('button');
-        nextBtn.className = 'page-btn hover-target';
-        nextBtn.textContent = 'Next →';
-        nextBtn.disabled = currentPage === totalPages;
-        nextBtn.addEventListener('click', () => {
-            if (currentPage < totalPages) {
-                currentPage++;
-                renderGallery();
-                scrollToGallery();
+        // ======================================================================
+        // 3. ANIMASI REVEAL SAAT SCROLL
+        // ======================================================================
+        const revealEls = document.querySelectorAll('.hidden');
+        if ('IntersectionObserver' in window && !reduceMotion) {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('show');
+                        obs.unobserve(entry.target); // cukup sekali
+                    }
+                });
+            }, { threshold: 0.1 });
+            revealEls.forEach(el => observer.observe(el));
+        } else {
+            revealEls.forEach(el => el.classList.add('show'));
+        }
+
+        // ======================================================================
+        // 4. TEMA GELAP / TERANG
+        //    (tema awal sudah dipasang oleh skrip kecil di <head> agar tidak berkedip)
+        // ======================================================================
+        const themeToggleBtn = document.querySelector('#themeToggle');
+        const themeIcon = document.querySelector('.theme-icon');
+        const themeText = document.querySelector('.theme-text');
+        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+        function syncThemeUI() {
+            const dark = root.getAttribute('data-theme') === 'dark';
+            if (themeIcon) themeIcon.textContent = dark ? '☀️' : '🌙';
+            if (themeText) themeText.textContent = dark ? 'Light' : 'Dark';
+            if (themeToggleBtn) {
+                themeToggleBtn.setAttribute('aria-label', dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
             }
-        });
-        paginationContainer.appendChild(nextBtn);
-    }
-
-    function scrollToGallery() {
-        const target = document.querySelector('.gallery-section');
-        if (target) {
-            target.scrollIntoView({ behavior: 'smooth' });
+            if (themeColorMeta) themeColorMeta.setAttribute('content', dark ? '#111312' : '#61816c');
         }
-    }
 
-    // Jalankan paginasi saat pertama kali dimuat
-    renderGallery();
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                root.setAttribute('data-theme', 'dark');
+            } else {
+                root.removeAttribute('data-theme');
+            }
+            store.set('paperka-theme', theme);
+            syncThemeUI();
+        }
 
-    // Logika Lightbox Modal tetap berfungsi normal di bawah ini...
-    const lightbox = document.querySelector('#lightbox');
-    if (lightbox && galleryItems.length > 0) {
-        const lightboxImg = document.querySelector('#lightbox-img');
-        const lightboxCaption = document.querySelector('#lightbox-caption');
-        const lightboxClose = document.querySelector('.lightbox-close');
+        syncThemeUI();
 
-        const openLightbox = () => {
-            lightbox.classList.add('active');
-            document.documentElement.classList.add('no-scroll');
-            document.body.classList.add('no-scroll');
-        };
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                const isDark = root.getAttribute('data-theme') === 'dark';
 
-        const closeLightbox = () => {
-            lightbox.classList.remove('active');
-            document.documentElement.classList.remove('no-scroll');
-            document.body.classList.remove('no-scroll');
-        };
-
-        galleryItems.forEach(item => {
-            item.addEventListener('click', () => {
-                const img = item.querySelector('img');
-                const title = item.querySelector('.gallery-overlay h3')?.innerText || '';
-                const desc = item.querySelector('.gallery-overlay p')?.innerText || '';
-
-                if (lightboxImg && img) lightboxImg.src = img.src;
-                if (lightboxCaption) {
-                    lightboxCaption.innerHTML = `<strong>${title}</strong><br><span style="opacity:0.8; font-size:0.95rem;">${desc}</span>`;
+                if (themeIcon && !reduceMotion) {
+                    themeIcon.style.transition = 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                    themeIcon.style.transform = 'rotate(360deg) scale(1.4)';
+                    setTimeout(() => { themeIcon.style.transform = 'rotate(0deg) scale(1)'; }, 400);
                 }
 
-                openLightbox();
+                applyTheme(isDark ? 'light' : 'dark');
             });
-        });
+        }
 
-        if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+        // ======================================================================
+        // 5. TOMBOL KE ATAS
+        // ======================================================================
+        const backToTopBtn = document.querySelector('#backToTop');
 
-        lightbox.addEventListener('click', (e) => {
-            if (e.target === lightbox) closeLightbox();
-        });
+        if (backToTopBtn) {
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => {
+                    backToTopBtn.classList.toggle('show', window.scrollY > 300);
+                    ticking = false;
+                });
+            }, { passive: true });
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && lightbox.classList.contains('active')) {
-                closeLightbox();
+            backToTopBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+            });
+        }
+
+        // ======================================================================
+        // 6. TOMBOL SALIN TAUTAN  (<button data-copy-url="...">)
+        // ======================================================================
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-copy-url]');
+            if (!btn) return;
+
+            const url = btn.getAttribute('data-copy-url');
+            const done = () => showToast('Link disalin!');
+            const fail = () => showToast('Gagal menyalin link');
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(done).catch(fail);
+            } else {
+                fail();
             }
         });
-    }
-    
-}); // <-- PASTIKAN BARIS PENUTUP DOMContentLoaded INI TETAP ADA DI PALING AKHIR FILE
+    });
+})();

@@ -2,62 +2,108 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <script>
-        if (location.hostname !== 'paperka.my.id' && location.hostname.endsWith('github.io')) {
-            location.replace('https://paperka.my.id' + location.pathname + location.search + location.hash);
-        }
-    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kabar & Gagasan - Paperka</title>
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/asset/icon.png">
+    <script>
+        // Tandai JS aktif, alihkan github.io ke domain utama, dan pasang tema sebelum render (anti-kedip)
+        (function () {
+            var d = document.documentElement;
+            d.classList.add('js');
+            if (location.hostname !== 'paperka.my.id' && location.hostname.endsWith('github.io')) {
+                location.replace('https://paperka.my.id' + location.pathname + location.search + location.hash);
+            }
+            try {
+                var t = localStorage.getItem('paperka-theme');
+                if (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+                if (t === 'dark') d.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        })();
+    </script>
 
-    <!-- SEO Meta -->
-    <meta name="description" content="Kumpulan artikel, cerita inspiratif, dan gagasan pergerakan pemuda Desa Kandangan.">
+    <title>Kabar &amp; Gagasan | Paperka Kandangan</title>
+    <meta name="description" content="Kumpulan artikel, cerita inspiratif, dan gagasan pergerakan pemuda Padukuhan Kandangan.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://paperka.my.id/artikel">
+    <meta name="theme-color" content="#61816c">
 
-    <!-- Open Graph Meta -->
-    <meta property="og:title" content="Artikel & Wawasan - Paperka Kandangan">
-    <meta property="og:description" content="Kumpulan artikel, cerita inspiratif, dan gagasan pergerakan pemuda Desa Kandangan.">
-    <meta property="og:image" content="https://paperka.my.id/asset/bg.jpg">
-    <meta property="og:url" content="https://paperka.my.id/artikel">
+    <!-- Ikon -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" href="/asset/icon-192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/asset/icon-180.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- Open Graph & Twitter -->
+    <meta property="og:site_name" content="Paperka Kandangan">
+    <meta property="og:locale" content="id_ID">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://paperka.my.id/artikel">
+    <meta property="og:title" content="Kabar &amp; Gagasan | Paperka Kandangan">
+    <meta property="og:description" content="Kumpulan artikel, cerita inspiratif, dan gagasan pergerakan pemuda Padukuhan Kandangan.">
+    <meta property="og:image" content="https://paperka.my.id/asset/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Pemuda Paperka Kandangan berfoto bersama">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Kabar &amp; Gagasan | Paperka Kandangan">
+    <meta name="twitter:description" content="Kumpulan artikel, cerita inspiratif, dan gagasan pergerakan pemuda Padukuhan Kandangan.">
+    <meta name="twitter:image" content="https://paperka.my.id/asset/og-image.jpg">
 
-    <!-- Koneksi ke CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="/style.css">
-
-    <!-- Font -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "@id": "https://paperka.my.id/artikel#halaman",
+          "url": "https://paperka.my.id/artikel",
+          "name": "Kabar & Gagasan",
+          "description": "Kumpulan artikel, cerita inspiratif, dan gagasan pergerakan pemuda Padukuhan Kandangan.",
+          "inLanguage": "id",
+          "isPartOf": { "@id": "https://paperka.my.id/#website" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Beranda", "item": "https://paperka.my.id/" },
+            { "@type": "ListItem", "position": 2, "name": "Kabar & Gagasan", "item": "https://paperka.my.id/artikel" }
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
 <body>
+    <a class="skip-link" href="#konten">Lewati ke konten utama</a>
 
     <!-- Custom Cursor -->
-    <div class="custom-cursor"></div>
+    <div class="custom-cursor" aria-hidden="true"></div>
 
     <!-- Navigasi -->
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Navigasi utama">
         <div class="nav-container">
             <a href="/" class="logo">PAPERKA.</a>
-            
-            <div class="menu-toggle" id="mobile-menu" aria-label="Buka Menu Navigasi" role="button" tabindex="0">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
 
-            <ul class="nav-menu">
+            <button class="menu-toggle" id="mobile-menu" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+
+            <ul class="nav-menu" id="nav-menu">
                 <li class="nav-logo-item">
-                    <img src="/asset/icon.png" alt="Logo Paperka" class="nav-menu-logo">
+                    <img src="/asset/icon-192.webp" alt="Logo Paperka" class="nav-menu-logo" width="55" height="55">
                 </li>
                 <li><a href="/" class="nav-links hover-target">Beranda</a></li>
                 <li><a href="/galeri" class="nav-links hover-target">Galeri Kegiatan</a></li>
-                <li><a href="/artikel" class="nav-links active hover-target">Kabar & Gagasan</a></li>
+                <li><a href="/artikel" class="nav-links active hover-target" aria-current="true">Kabar &amp; Gagasan</a></li>
                 <!-- Tombol Switch Dark/Light Mode -->
                 <li>
-                    <button class="theme-toggle-btn hover-target" id="themeToggle" aria-label="Toggle Theme">
-                        <span class="theme-icon">🌙</span>
+                    <button class="theme-toggle-btn hover-target" id="themeToggle" type="button" aria-label="Ganti ke mode gelap">
+                        <span class="theme-icon" aria-hidden="true">🌙</span>
                         <span class="theme-text">Dark</span>
                     </button>
                 </li>
@@ -72,126 +118,69 @@
     <div class="menu-overlay" id="menuOverlay"></div>
 
     <!-- ================= HERO ARTIKEL ================= -->
-    <section class="article-hero">
+    <section class="article-hero" aria-labelledby="judul-artikel">
         <div class="hero-content">
             <span class="badge">Ruang Baca Paperka</span>
-            <h1>Artikel Paperka</h1>
+            <h1 id="judul-artikel">Artikel Paperka</h1>
             <p>Gagasan, pengalaman, dan rekam jejak langkah pergerakan pemuda Desa Kandangan.</p>
-            
+
             <!-- Filter & Pencarian -->
             <div class="search-filter-box">
-                <input type="text" id="search-input" placeholder="Cari judul atau topik artikel..." class="search-input">
-                <div class="category-buttons">
-                    <button class="filter-btn active" data-category="all">Semua</button>
-                    <button class="filter-btn" data-category="kegiatan">Kegiatan</button>
-                    <button class="filter-btn" data-category="opini">Gagasan</button>
-                    <button class="filter-btn" data-category="desa">Potensi Desa</button>
+                <label class="visually-hidden" for="search-input">Cari artikel</label>
+                <input type="search" id="search-input" placeholder="Cari judul atau topik artikel..." class="search-input" autocomplete="off">
+                <div class="category-buttons" role="group" aria-label="Filter kategori">
+                    <button type="button" class="filter-btn active" data-category="all" aria-pressed="true">Semua</button>
+                    <button type="button" class="filter-btn" data-category="kegiatan" aria-pressed="false">Kegiatan</button>
+                    <button type="button" class="filter-btn" data-category="opini" aria-pressed="false">Gagasan</button>
+                    <button type="button" class="filter-btn" data-category="desa" aria-pressed="false">Potensi Desa</button>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- ================= UTAMA: DAFTAR ARTIKEL ================= -->
-    <main class="article-container">
+    <main class="article-container" id="konten">
+        <h2 class="visually-hidden">Daftar artikel</h2>
+        <p class="visually-hidden" id="article-status" role="status" aria-live="polite"></p>
 
-        <!-- Artikel Utama / Featured Article -->
-        <section class="featured-article">
+        <!-- Kartu dibuat otomatis dari articles-data.js oleh: node tools/build-articles.js -->
+        <section class="article-grid" id="article-grid">
+            <!-- ARTICLES:START -->
+
             <article class="article-card" data-id="1" data-category="opini">
                 <div class="card-image">
-                    <img src="/asset/icon.png" alt="Peran Paperka dalam Membangun Masyarakat di Padukuhan Kandangan" loading="lazy">
+                    <img src="/asset/icon-512.webp" alt="" width="512" height="512" loading="lazy" decoding="async">
                     <span class="category-tag">Gagasan</span>
                 </div>
                 <div class="card-body">
                     <div class="article-meta">
-                        <span class="date">📅 26 Agustus 2026</span>
+                        <time class="date" datetime="2026-08-26">📅 26 Agustus 2026</time>
                         <span class="read-time">⏱️ 10 min baca</span>
                     </div>
-                    <h3>Peran Paperka dalam Membangun Masyarakat di Padukuhan Kandangan</h3>
+                    <h2><a class="card-link" href="/artikel/peran-paperka-membangun-masyarakat-padukuhan-kandangan/">Peran Paperka dalam Membangun Masyarakat di Padukuhan Kandangan</a></h2>
                     <p class="excerpt">Paperka (Karang Taruna) merupakan pilar penting dalam menggerakkan roda pembangunan sosial, ekonomi, dan budaya di Padukuhan Kandangan...</p>
-                    <button class="btn-read-more read-btn hover-target" data-id="1">Baca Artikel &rarr;</button>
+                    <span class="btn-read-more" aria-hidden="true">Baca Artikel &rarr;</span>
                 </div>
             </article>
+            <!-- ARTICLES:END -->
         </section>
 
-        <!-- Grid Kartu Artikel -->
-        <section class="article-grid" id="article-grid">
-
-            <!-- Kartu Artikel 2 -->
-            <article class="article-card" data-id="2" data-category="desa">
-                <div class="card-image">
-                    <img src="/asset/icon.png" alt="Potensi Desa" loading="lazy">
-                    <span class="category-tag">Potensi Desa</span>
-                </div>
-                <div class="card-body">
-                    <div class="article-meta">
-                        <span class="date">📅 20 Agustus 2026</span>
-                        <span class="read-time">⏱️ 3 min baca</span>
-                    </div>
-                    <h3>Kenapa Prabowo adalah monokotil</h3>
-                    <p class="excerpt">Prabowo Disebut Monokotil karena ....</p>
-                    <button class="btn-read-more read-btn hover-target" data-id="2">Baca Artikel &rarr;</button>
-                </div>
-            </article>
-
-            <!-- Kartu Artikel 3 -->
-            <article class="article-card" data-id="3" data-category="opini">
-                <div class="card-image">
-                    <img src="/asset/icon.png" alt="Gagasan Pemuda" loading="lazy">
-                    <span class="category-tag">Gagasan</span>
-                </div>
-                <div class="card-body">
-                    <div class="article-meta">
-                        <span class="date">📅 15 Agustus 2026</span>
-                        <span class="read-time">⏱️ 5 min baca</span>
-                    </div>
-                    <h3>Firefly my wife</h3>
-                    <p class="excerpt">Firefly sangatlah cantik dan juga dia sangat baik dan lembut ,selain itu dia juga kuat.....</p>
-                    <button class="btn-read-more read-btn hover-target" data-id="3">Baca Artikel &rarr;</button>
-                </div>
-            </article>
-
-            <!-- Kartu Artikel 4 -->
-            <article class="article-card" data-id="4" data-category="kegiatan">
-                <div class="card-image">
-                    <img src="/asset/icon.png" alt="Aksi Hijau" loading="lazy">
-                    <span class="category-tag">Kegiatan</span>
-                </div>
-                <div class="card-body">
-                    <div class="article-meta">
-                        <span class="date">📅 10 Agustus 2026</span>
-                        <span class="read-time">⏱️ 3 min baca</span>
-                    </div>
-                    <h3>Bencana Hujan Waifuuuu !!!!!</h3>
-                    <p class="excerpt">Bencana yang sangat dinantikan oleh seorang wibu ....</p>
-                    <button class="btn-read-more read-btn hover-target" data-id="4">Baca Artikel &rarr;</button>
-                </div>
-            </article>
-
-        </section>
+        <p class="gallery-empty" id="no-results" hidden>Tidak ada artikel yang cocok dengan pencarianmu.</p>
     </main>
 
     <!-- ================= KONTROL PAGINASI ================= -->
-    <div class="pagination" id="pagination"></div>
-
-    <!-- ================= MODAL / JENDELA BACA ARTIKEL LENGKAP ================= -->
-    <div class="article-modal" id="article-modal" aria-hidden="true">
-        <div class="modal-overlay" id="modal-overlay"></div>
-        <div class="modal-content">
-            <button class="modal-close hover-target" id="modal-close" aria-label="Tutup Artikel">&times;</button>
-            <div class="modal-body" id="modal-body-content"></div>
-        </div>
-    </div>
+    <nav class="pagination" id="pagination" aria-label="Halaman artikel"></nav>
 
     <!-- Footer -->
     <footer class="site-footer">
         <div class="footer-container">
             <!-- Grid Kolom Footer -->
             <div class="footer-grid">
-                
+
                 <!-- Kolom 1: Profil & Deskripsi -->
                 <div class="footer-col footer-brand">
                     <div class="brand-header">
-                        <img src="/asset/icon.png" alt="Logo Paperka" class="footer-logo hover-target">
+                        <img src="/asset/icon-192.webp" alt="" class="footer-logo hover-target" width="48" height="48" loading="lazy" decoding="async">
                         <h3 class="brand-title">PAPERKA.</h3>
                     </div>
                     <p class="brand-desc">
@@ -206,7 +195,7 @@
                     <ul class="footer-links">
                         <li><a href="/" class="hover-target">Beranda</a></li>
                         <li><a href="/galeri" class="hover-target">Galeri Kegiatan</a></li>
-                        <li><a href="/artikel" class="hover-target">Kabar & Gagasan</a></li>
+                        <li><a href="/artikel" class="hover-target">Kabar &amp; Gagasan</a></li>
                         <li><a href="/#lokasi" class="hover-target">Titik Kumpul</a></li>
                     </ul>
                 </div>
@@ -227,19 +216,19 @@
                     <div class="footer-socials">
                         <a href="https://www.instagram.com/kandanganpaperka" target="_blank" rel="noopener noreferrer" class="social-btn hover-target" aria-label="Instagram Paperka">
                             <span class="social-icon">
-                                <img src="/asset/instagram.png" alt="Instagram">
+                                <img src="/asset/instagram.png" alt="" width="20" height="20" loading="lazy">
                             </span>
                             <span>Instagram</span>
                         </a>
                         <a href="https://www.tiktok.com/@paperkakandangan" target="_blank" rel="noopener noreferrer" class="social-btn hover-target" aria-label="TikTok Paperka">
                             <span class="social-icon">
-                                <img src="/asset/tiktok.png" alt="tiktok">
+                                <img src="/asset/tiktok.png" alt="" width="20" height="20" loading="lazy">
                             </span>
                             <span>TikTok</span>
                         </a>
                         <a href="https://youtube.com/@paperkakandangan" target="_blank" rel="noopener noreferrer" class="social-btn hover-target" aria-label="YouTube Paperka">
                             <span class="social-icon">
-                                <img src="/asset/youtube.png" alt="youtube">
+                                <img src="/asset/youtube.png" alt="" width="20" height="20" loading="lazy">
                             </span>
                             <span>YouTube</span>
                         </a>
@@ -256,11 +245,10 @@
     </footer>
 
     <!-- Tombol Back to Top -->
-    <button id="backToTop" class="back-to-top hover-target" aria-label="Ke Atas">↑</button>
+    <button id="backToTop" class="back-to-top hover-target" type="button" aria-label="Ke atas">↑</button>
 
-    <!-- Koneksi ke JavaScript -->
-    <script src="/script.js"></script>
-    <script src="/articles-data.js"></script>
-    <script src="/scriptartikel.js"></script>
+    <!-- Script -->
+    <script src="/script.js" defer></script>
+    <script src="/scriptartikel.js" defer></script>
 </body>
 </html>

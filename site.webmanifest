@@ -1,0 +1,15 @@
+{
+  "name": "Paperka Kandangan",
+  "short_name": "Paperka",
+  "description": "Wadah kreativitas, kolaborasi, dan pergerakan pemuda Padukuhan Kandangan.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#111312",
+  "theme_color": "#61816c",
+  "icons": [
+    { "src": "/asset/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/asset/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
